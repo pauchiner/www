@@ -9,6 +9,7 @@ import {
 } from '@/components/ui';
 import {ExternalLink, GitFork, Package, Star} from 'lucide-react';
 import Link from 'next/link';
+import {githubFetch} from '@/lib/github';
 
 interface ProjectProps {
 	title: string;
@@ -24,7 +25,10 @@ const Project = async (props: ProjectProps) => {
 	let forks = 0;
 	let error = null;
 	try {
-		const response = await fetch(`https://api.github.com/repos/${props.repo}`);
+		const response = await githubFetch(`/repos/${props.repo}`);
+		if (!response.ok) {
+			throw new Error(`GitHub responded ${response.status}`);
+		}
 		const data = await response.json();
 		stars = data?.stargazers_count;
 		forks = data?.network_count;

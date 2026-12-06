@@ -8,6 +8,7 @@ import {
 	TableRow
 } from '@/components/ui';
 import {ExternalLink} from 'lucide-react';
+import {githubFetch} from '@/lib/github';
 import Link from 'next/link';
 
 const Content = (props: {projects: any[]}) =>
@@ -80,10 +81,12 @@ export const DataTable = async () => {
 	let data = [];
 
 	try {
-		const response = await fetch(
-			'https://api.github.com/users/pauchiner/repos?per_page=100'
-		);
-		data = await response.json();
+		const response = await githubFetch('/users/pauchiner/repos?per_page=100');
+		if (!response.ok) {
+			throw new Error(`GitHub responded ${response.status}`);
+		}
+		const json = await response.json();
+		data = Array.isArray(json) ? json : [];
 	} catch {
 		error = {
 			status: 500,
