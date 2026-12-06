@@ -81,9 +81,17 @@ export const DataTable = async () => {
 
 	try {
 		const response = await fetch(
-			'https://api.github.com/users/pauchiner/repos?per_page=100'
+			'https://api.github.com/users/pauchiner/repos?per_page=100',
+			{
+				headers: {
+					'User-Agent': 'pauchiner.dev',
+					Accept: 'application/vnd.github+json'
+				}
+			}
 		);
-		data = await response.json();
+		if (!response.ok) throw new Error(`GitHub responded ${response.status}`);
+		const json = await response.json();
+		data = Array.isArray(json) ? json : [];
 	} catch {
 		error = {
 			status: 500,

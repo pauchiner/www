@@ -24,7 +24,13 @@ const Project = async (props: ProjectProps) => {
 	let forks = 0;
 	let error = null;
 	try {
-		const response = await fetch(`https://api.github.com/repos/${props.repo}`);
+		const response = await fetch(`https://api.github.com/repos/${props.repo}`, {
+			headers: {
+				'User-Agent': 'pauchiner.dev',
+				Accept: 'application/vnd.github+json'
+			}
+		});
+		if (!response.ok) throw new Error(`GitHub responded ${response.status}`);
 		const data = await response.json();
 		stars = data?.stargazers_count;
 		forks = data?.network_count;
